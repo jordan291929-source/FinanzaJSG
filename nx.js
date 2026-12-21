@@ -74,6 +74,7 @@
  function pinta(dir){
   const k=actual(), pant=P[k];
   const cuerpo=$('nx-body');
+  if(!cuerpo||!pant){ console.warn('NEXO pantalla no disponible:',k); return; }
   // rescatar los bloques prestados antes de borrar el HTML
   let att=$('nx-attic');
   if(!att){ att=document.createElement('div'); att.id='nx-attic';
@@ -81,15 +82,27 @@
   cuerpo.querySelectorAll('[data-nx-home]').forEach(e=>att.appendChild(e));
   document.documentElement.style.setProperty('--nxd',(dir<0?-14:14)+'px');
   cuerpo.className='nx-anim';
-  cuerpo.innerHTML=pant.html(param);
+  try{
+   cuerpo.innerHTML=pant.html(param);
+  }catch(err){
+   // Un cálculo o dato inesperado en una pantalla no debe bloquear el router.
+   console.error('NEXO error al renderizar '+k,err);
+   cuerpo.innerHTML='<div class="nx-scroll" style="padding:28px 20px">'+
+    '<div class="nx-box" style="padding:20px"><h2 style="margin:0 0 8px">No se pudo cargar esta pantalla</h2>'+
+    '<p style="color:var(--nx-mut);margin:0 0 16px">La navegación sigue disponible. Puedes intentar cargarla otra vez.</p>'+
+    '<button class="nx-go" id="nx-retry">Volver a intentar</button></div></div>';
+   const retry=$('nx-retry'); if(retry) retry.onclick=()=>pinta(1);
+  }
   window.scrollTo(0,0);
   if(pant.wire) try{ pant.wire(param); }catch(e){ console.warn('NEXO wire '+k,e); }
   // la barra sólo en las raíces
   const nav=$('nx-nav'), fab=$('nx-fab');
   const esRaiz=RAIZ.indexOf(k)>=0;
-  nav.style.display = (esRaiz||pant.nav) ? 'flex':'none';
-  fab.style.display = (k==='mov') ? 'grid':'none';   /* pedido suyo: el + vive en Movimientos */
-  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  if(nav){
+   nav.style.display = (esRaiz||pant.nav) ? 'flex':'none';
+   nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  }
+  if(fab) fab.style.display = (k==='mov') ? 'grid':'none'; /* el + vive en Movimientos */
   cuerpo.querySelectorAll('[data-go]').forEach(e=>{
    e.onclick=ev=>{ ev.stopPropagation();
     const p={}; if(e.dataset.id) p.id=+e.dataset.id; if(e.dataset.tipo) p.tipo=e.dataset.tipo;
