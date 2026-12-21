@@ -42,6 +42,8 @@
  /* ============================ helpers de fecha ============================ */
  function hoy(){ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
  function mesSel(){ const v=curMV().split('-').map(Number); return {y:v[0],mn:v[1]}; }
+ // Devuelve [año, mes] del mes anterior; mn se expresa de 1 a 12.
+ function prevMV(y,mn){ return mn===1 ? [y-1,12] : [y,mn-1]; }
  function diasDeMes(y,mn){ return new Date(y,mn,0).getDate(); }
  function fechaCorta(f){ const p=String(f).split('-'); return (+p[2])+' '+MESab[+p[1]-1]; }
  function esHoy(f){ return f===keyOf(new Date()); }
