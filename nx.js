@@ -87,9 +87,13 @@
   }catch(err){
    // Un cálculo o dato inesperado en una pantalla no debe bloquear el router.
    console.error('NEXO error al renderizar '+k,err);
+   const detalle=String(err&&err.message?err.message:err||'Error desconocido');
+   const traza=String(err&&err.stack?err.stack:'').split('\\n').slice(0,4).join('\\n');
    cuerpo.innerHTML='<div class="nx-scroll" style="padding:28px 20px">'+
-    '<div class="nx-box" style="padding:20px"><h2 style="margin:0 0 8px">No se pudo cargar esta pantalla</h2>'+
-    '<p style="color:var(--nx-mut);margin:0 0 16px">La navegación sigue disponible. Puedes intentar cargarla otra vez.</p>'+
+    '<div class="nx-box" style="padding:20px"><h2 style="margin:0 0 8px">No se pudo cargar Inicio</h2>'+
+    '<p style="color:var(--nx-mut);margin:0 0 12px">Detalle técnico para localizar el fallo:</p>'+
+    '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--nx-neg);margin:0 0 16px">'+
+    h(detalle+'\\n'+traza)+'</pre>'+
     '<button class="nx-go" id="nx-retry">Volver a intentar</button></div></div>';
    const retry=$('nx-retry'); if(retry) retry.onclick=()=>pinta(1);
   }
