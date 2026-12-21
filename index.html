@@ -2131,7 +2131,7 @@ addEventListener('load',()=>{
  const bn=$('botnav'); const tabsNav=document.querySelector('nav.tabs');
  if(bn&&!bn.querySelector('.ind')){const i=document.createElement('div');i.className='ind';bn.appendChild(i);}
  if(tabsNav&&!tabsNav.querySelector('.ind2')){const i=document.createElement('div');i.className='ind2';tabsNav.appendChild(i);}
- const ORD=['dash','mov','pres','deu','met','eecc','cfg'];
+ const ORD=['dash','mov','pres','deu','met','eecc','fin','cfg'];
  let idxActual=0;
  function moverIndicadores(){
   const act=document.querySelector('.tab.active'); const v=act?act.dataset.v:'dash';
@@ -2502,26 +2502,19 @@ addEventListener('load',()=>{
  if(document.readyState==='complete') irse(); else addEventListener('load',irse);
  setTimeout(quitarSplash, 2800);   // red de seguridad: nunca dejarlo pegado
 
- /* ---------- 3. navegación con transición real, sin scroll animado ---------- */
- const ORD=['dash','mov','pres','deu','met','eecc','cfg'];
+ /* ---------- 3. navegación estable: cambio directo de sección ---------- */
+ const ORD=['dash','mov','pres','deu','met','eecc','fin','cfg'];
  const idxDe=v=>Math.max(0,ORD.indexOf(v));
- let enVuelo=false;   // una transición a la vez
  window.irSeccion=function(v){
   const t=document.querySelector('.tab[data-v="'+v+'"]'); if(!t) return;
   const act=document.querySelector('.tab.active');
   const cur=act?act.dataset.v:'dash';
-  if(cur===v){ window.scrollTo(0,0); return; }
+  if(cur===v){ window.scrollTo({top:0,behavior:'auto'}); return; }
   const dir = idxDe(v)>idxDe(cur) ? 1 : -1;
-  const raiz=document.documentElement;
-  raiz.style.setProperty('--vt',dir);
-  raiz.style.setProperty('--dir',dir>0?'12px':'-12px');
-  const cambiar=()=>{ t.click(); window.scrollTo(0,0); };
-  if(document.startViewTransition && !quieto() && !enVuelo){
-   enVuelo=true;
-   let tr; try{ tr=document.startViewTransition(cambiar); }
-   catch(e){ enVuelo=false; cambiar(); return; }
-   Promise.resolve(tr.finished).catch(()=>{}).then(()=>{ enVuelo=false; });
-  } else cambiar();
+  document.documentElement.style.setProperty('--dir',dir>0?'12px':'-12px');
+  // No dependemos de View Transitions: un estado visual no puede bloquear la navegación.
+  t.click();
+  window.scrollTo({top:0,behavior:'auto'});
  };
 
  /* barra inferior */
